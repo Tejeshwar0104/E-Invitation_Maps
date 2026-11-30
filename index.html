@@ -43,20 +43,35 @@ html,body{height:100%;font-family:'Mukta Malar',system-ui,sans-serif;color:var(-
 .pin u{width:3px;height:20px;background:#fff;box-shadow:0 0 4px #0008}
 .pin.pop em{opacity:1}.pin.pop .c{transform:scale(1);animation:pl 1.6s infinite}
 @keyframes pl{0%{box-shadow:0 0 0 0 #e0245e99}100%{box-shadow:0 0 0 26px #e0245e00}}
-.you{width:16px;height:16px;border-radius:50%;background:#2a7fff;border:3px solid #fff;box-shadow:0 0 0 6px #2a7fff44}
+
 #setup{display:none;position:fixed;left:10px;right:10px;bottom:10px;z-index:8;background:var(--paper);border-radius:18px;padding:14px;box-shadow:0 4px 24px #0005}
 #setup p{font-size:14px;margin-bottom:8px;line-height:1.4}
 #setup input{width:100%;padding:10px;border:2px solid var(--wine);border-radius:10px;font:700 15px 'Mukta Malar';margin-bottom:8px}
 body.setup #setup{display:block}body.setup #intro,body.setup #hud,body.setup #card,body.setup #haze,body.setup #vig{display:none}
+
+.you{position:relative}.you i{display:block;width:16px;height:16px;border-radius:50%;background:#2a7fff;border:3px solid #fff;box-shadow:0 0 0 6px #2a7fff44}
+.you em,.stop em{white-space:nowrap;font:700 12px 'Mukta Malar';font-style:normal;background:#fff;color:var(--wine);padding:2px 8px;border-radius:99px;box-shadow:0 2px 8px #0004}
+.you em{position:absolute;top:22px;left:50%;transform:translateX(-50%)}
+.stop .si{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(10px) scale(.9);transition:opacity .45s,transform .45s}
+.stop.on .si,.stop.keep .si{opacity:1;transform:none}
+.stop em{margin-bottom:3px;font-size:13px;background:var(--wine);color:#fff}.stop.keep em{font-size:11px}
+.stop b{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;border:2px solid var(--wine);box-shadow:0 3px 10px #0005}
+.stop u{width:2px;height:12px;background:var(--wine)}
+#view{position:fixed;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 46px);z-index:5;background:var(--paper);color:var(--wine);border:0;border-radius:99px;padding:8px 14px;font:700 14px 'Mukta Malar';box-shadow:0 2px 10px #0003}
+#grab{width:44px;height:5px;border-radius:5px;background:#4a0f1f33;margin:-8px auto 12px;position:relative;cursor:pointer}
+#grab::after{content:"";position:absolute;inset:-14px -24px}
+#card.min{transform:translateY(calc(100% - 46px))}
+#card .row a,#card .row button{padding:12px 4px;font-size:14px}
 </style></head><body>
 <div id="map"></div><div id="haze"></div><div id="vig"></div><canvas id="fx"></canvas>
 <div id="intro"><p>நிச்சயதார்த்தம் · Engagement</p><div class="names"></div><p id="ist">Map load aagudhu…</p><div class="bar"><i></i></div>
 <button id="start" hidden>📍 Location allow panni start</button>
 <div class="row" id="alt" hidden><button id="retry">Try again</button><button id="demo">Demo start</button></div></div>
 <div id="hud"><span id="chip"></span><button id="skip" hidden>Skip</button></div>
-<section id="card"><p class="tm">எங்கள் நிச்சயதார்த்தம்</p><div class="names"></div>
+<button id="view">🗺 Map view</button>
+<section id="card"><div id="grab"></div><p class="tm">எங்கள் நிச்சயதார்த்தம்</p><div class="names"></div>
  <p class="l" id="when"></p><p class="l" id="where"></p><p class="a" id="addr"></p>
- <div class="row"><a id="go" target="_blank" rel="noopener">Get directions</a><button id="replay">Replay ride</button></div></section>
+ <div class="row"><a id="go" target="_blank" rel="noopener">Directions</a><button id="fit">🗺 Full route</button><button id="replay">↻ Replay</button></div></section>
 <section id="setup"><p><b>Pin setup:</b> Hall mela tap pannunga / pin-a drag pannunga. Illa Google Maps la copy panna "lat, lng" paste pannunga.</p>
  <input id="ll" placeholder="12.9071, 80.0930"><div class="row"><button id="cp">Copy link</button><a id="tl" target="_blank">Test ride</a></div></section>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -106,18 +121,20 @@ const B={on:false,anim:false,p:V,yaw:0,lean:0,wh:0,spin:0};let cam3,renderer;
 const bikeLayer={id:'bike3d',type:'custom',renderingMode:'3d',
  onAdd(m,gl){cam3=new THREE.Camera();renderer=new THREE.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});renderer.autoClear=false},
  render(gl,mx){if(!B.on)return;
-  const o=maplibregl.MercatorCoordinate.fromLngLat(B.p,0),mpp=78271.517*Math.cos(B.p[1]*rad)/2**map.getZoom(),s=o.meterInMercatorCoordinateUnits()*C.bikeSize*mpp/2.1;
+  const o=maplibregl.MercatorCoordinate.fromLngLat(B.p,0),mpp=78271.517*Math.cos(B.p[1]*rad)/2**map.getZoom(),s=o.meterInMercatorCoordinateUnits()*C.bikeSize*(B.anim?1:clamp(2**(map.getZoom()-16.5),.22,1))*mpp/2.1;
   bk.root.rotation.z=-B.yaw*rad;bk.lean.rotation.y=B.lean;bk.ch.rotation.x=B.wh;bk.rw.rotation.x=bk.fw.rotation.x=-B.spin;
   cam3.projectionMatrix=new THREE.Matrix4().fromArray(mx).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z).scale(new THREE.Vector3(s,-s,s)));
   renderer.resetState();renderer.render(scene,cam3);if(B.anim)map.triggerRepaint()}};
 
-const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:V,zoom:16,pitch:60,bearing:-25,maxPitch:80,interactive:SETUP,attributionControl:{compact:true}});
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center:V,zoom:16,pitch:60,bearing:-25,maxPitch:80,interactive:true,attributionControl:{compact:true}});
+const HS=['scrollZoom','boxZoom','dragRotate','dragPan','keyboard','doubleClickZoom','touchZoomRotate','touchPitch'],lock=on=>HS.forEach(h=>map[h][on?'disable':'enable']());
+if(!SETUP)lock(true);
 const loadP=new Promise(r=>map.on('load',r)),
 el=(h,c)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;return d},
 pinEl=el(`<em>${C.venue}</em><div class="c">💍</div><u></u>`,'pin'),
 pinMk=new maplibregl.Marker({element:pinEl,anchor:'bottom'}).setLngLat(V).addTo(map);
 let P=[],D=[],T=1,Lh=150,zr=15,t0=0,last=0,raf,camB=0,fired=false,start,gps=false;
-const R=()=>C.rideSeconds*1000,line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}}),
+let MODE='sat';const OP={},STOPS=[],R=()=>C.rideSeconds*1000,line=c=>({type:'Feature',geometry:{type:'LineString',coordinates:c}}),
 grad=(c,p)=>['step',['line-progress'],c,Math.max(p,1e-4),'rgba(255,255,255,0)'];
 
 async function getRoute(a,b){
@@ -134,7 +151,7 @@ function layers(){
  L('g',{'line-gradient':grad('#f2b134',0),'line-width':w(10,30),'line-blur':9,'line-opacity':.85});
  L('c',{'line-gradient':grad('#fff',0),'line-width':w(6,15)});
  L('d',{'line-gradient':grad(C.bikeColor,0),'line-width':w(4,9)});
- map.addLayer(bikeLayer)}
+ map.addLayer(bikeLayer);setMode(MODE)}
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;
  const e0=ts-t0,r=R(),t=clamp(e0/r),d=ease(t)*T,p=at(d),a=clamp((e0-r)/2800);
@@ -146,13 +163,14 @@ function frame(ts){
  const so=75*(1-sm(e0/1800)),base=18.3-.7*sm(e0/2000),bump=sm(t/.2)*(1-sm((t-.8)/.2));
  let z=base-(base-zr)*bump,c=p,bear=camB+so;
  if(a>0){const s=sm(a);c=[p[0]+(V[0]-p[0])*s,p[1]+(V[1]-p[1])*s];bear=camB+60*s;z+=(18.1-z)*s;map.setPadding({top:innerHeight*.3*(1-s),bottom:290*s,left:0,right:0});
-  if(!fired){fired=true;pinEl.classList.add('pop');petals()}if(a>.5)$('#card').classList.add('on')}
+  if(!fired){fired=true;pinEl.classList.add('pop');petals();STOPS.forEach(s=>s.el.classList.add('keep'))}if(a>.5)$('#card').classList.add('on')}
  const pr=d/T;['g','c','d'].forEach((id,i)=>map.setPaintProperty(id,'line-gradient',grad(['#f2b134','#fff',C.bikeColor][i],pr)));
  if(e0>0)$('#chip').textContent=((T-d)/1000).toFixed(1)+' km to go';
+ STOPS.forEach(s=>s.el.classList.toggle('on',d>s.d-.14*T&&d<s.d+.02*T));
  map.jumpTo({center:c,bearing:bear,zoom:z,pitch:a>0?62+4*(1-sm(a)):66});
- if(a<1)raf=requestAnimationFrame(frame);else{B.anim=false;$('#skip').hidden=true;$('#chip').textContent='Vaanga vaanga! 🎉';map.triggerRepaint()}}
+ if(a<1)raf=requestAnimationFrame(frame);else{B.anim=false;$('#skip').hidden=true;lock(false);$('#chip').textContent='🎉 Drag / pinch panni paarunga';map.triggerRepaint()}}
 function play(){
- cancelAnimationFrame(raf);$('#card').classList.remove('on');pinEl.classList.remove('pop');
+ cancelAnimationFrame(raf);lock(true);$('#card').classList.remove('on','min');pinEl.classList.remove('pop');STOPS.forEach(s=>s.el.classList.remove('keep','on'));
  B.p=P[0];B.yaw=camB=head(0,Lh);B.lean=0;B.on=B.anim=true;fired=false;
  map.setPadding({top:innerHeight*.3,bottom:0,left:0,right:0});
  map.jumpTo({center:P[0],zoom:18.3,pitch:62,bearing:camB+75});
@@ -168,6 +186,35 @@ function setup(){
  pinMk.on('dragend',upd);map.on('click',e=>{pinMk.setLngLat(e.lngLat);upd()});upd();
  $('#ll').onchange=()=>{const[a,b]=$('#ll').value.split(',').map(Number);if(a&&b){pinMk.setLngLat([b,a]);map.flyTo({center:[b,a],zoom:18});upd()}};
  $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(upd());$('#cp').textContent='Copied ✓'}}
+function setMode(m){
+ MODE=m;const sat=m==='sat';
+ map.getStyle().layers.forEach(l=>{if(['sat','f','g','c','d'].includes(l.id))return;
+  if(l.type==='fill'||l.type==='line')map.setLayoutProperty(l.id,'visibility',sat?'none':'visible');
+  else if(l.type==='fill-extrusion'){if(!(l.id in OP))OP[l.id]=map.getPaintProperty(l.id,'fill-extrusion-opacity');map.setPaintProperty(l.id,'fill-extrusion-opacity',sat?.55:(OP[l.id]??1))}});
+ map.setLayoutProperty('sat','visibility',sat?'visible':'none');
+ if(map.getLayer('f')){map.setPaintProperty('f','line-color',sat?'#fff':'#4a0f1f');map.setPaintProperty('f','line-opacity',sat?.9:.4)}
+ $('#view').textContent=sat?'🗺 Map view':'🛰 Satellite'}
+function initSat(){ // Esri World Imagery (free, no key). Satellite is the default view.
+ map.addSource('sat',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+ map.addLayer({id:'sat',type:'raster',source:'sat'},map.getStyle().layers.find(l=>l.type!=='background').id);setMode('sat')}
+async function getStops(){ // important places along the route from OpenStreetMap (Overpass). Silent if it fails.
+ const n=Math.min(70,Math.ceil(T/150)+1),pl=[...Array(n)].map((_,i)=>{const q=at(T*i/(n-1));return q[1].toFixed(5)+','+q[0].toFixed(5)}).join(','),A=r=>`(around:${r},${pl})`,
+ q=`[out:json][timeout:8];(nwr${A(120)}[railway~"^(station|halt)$"][name];nwr${A(90)}[amenity=bus_station][name];nwr${A(100)}[shop=mall][name];nwr${A(100)}[tourism~"^(attraction|museum)$"][name];nwr${A(80)}[amenity=hospital][name];);out center 90;`,
+ ask=u=>fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:AbortSignal.timeout(6000)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ try{const j=await Promise.any(['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'].map(ask));return pick(j.elements)}catch(e){return[]}}
+function pick(els){
+ const cand=els.map(e=>{const t=e.tags||{},nm=t['name:en']||t.name,ll=[e.lon??e.center?.lon,e.lat??e.center?.lat],
+  k=/^(station|halt)$/.test(t.railway)?['🚆',100]:t.amenity==='bus_station'?['🚌',80]:t.shop==='mall'?['🛍️',60]:/^(attraction|museum)$/.test(t.tourism)?['⭐',55]:t.amenity==='hospital'?['🏥',45]:null;
+  if(!k||!nm||ll[0]==null||ll[1]==null)return null;
+  let bi=0,bd=1e9;P.forEach((q,i)=>{const h=hav(q,ll);if(h<bd){bd=h;bi=i}});
+  return{name:nm,ic:k[0],sc:k[1]-bd/20,d:D[bi],ll:bd<45?ll:P[bi]}}).filter(x=>x&&x.d>.05*T&&x.d<.97*T).sort((a,b)=>b.sc-a.sc),out=[];
+ cand.forEach(s=>{if(out.length<5&&!out.some(o=>o.name===s.name||Math.abs(o.d-s.d)<.12*T))out.push(s)});return out.sort((a,b)=>a.d-b.d)}
+function addStops(list){list.forEach(s=>{s.el=el('<div class="si"><em></em><b>'+s.ic+'</b><u></u></div>','stop');s.el.querySelector('em').textContent=s.name;
+ new maplibregl.Marker({element:s.el,anchor:'bottom'}).setLngLat(s.ll).addTo(map);STOPS.push(s)})}
+function fitRoute(){const b=new maplibregl.LngLatBounds(),h=$('#card').classList.contains('min')?60:$('#card').offsetHeight;P.forEach(q=>b.extend(q));
+ map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(b,{padding:{top:90,bottom:h+30,left:40,right:40},pitch:0,bearing:0,duration:1800,maxZoom:17})}
+$('#view').onclick=()=>setMode(MODE==='sat'?'map':'sat');$('#fit').onclick=fitRoute;$('#grab').onclick=()=>$('#card').classList.toggle('min');
+map.on('dragstart',()=>{if(!B.anim&&B.on)$('#card').classList.add('min')});
 $('#skip').onclick=()=>{t0=performance.now()-R()-50};$('#replay').onclick=play;
 
 const G=hi=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(q=>r({ll:[q.coords.longitude,q.coords.latitude]}),e=>r({err:e.code}),{enableHighAccuracy:hi,timeout:hi?12000:10000,maximumAge:30000}):r({err:2})),
@@ -179,15 +226,16 @@ async function go(ll,real){
  gps=real;start=ll;say('Route podhuren…');
  const r=await getRoute(start,V);prep(r.pts);zr=clamp(16.8-Math.log2(Math.max(r.km,1)/1.5)*.9,11.5,16.5);
  map.getSource('rt')?map.getSource('rt').setData(line(P)):layers();
- new maplibregl.Marker({element:el('','you')}).setLngLat(start).addTo(map);
+ const sp=T>150?getStops().then(addStops):0;
+ new maplibregl.Marker({element:el('<i></i><em>Start</em>','you')}).setLngLat(start).addTo(map);
  $('#chip').textContent=`${r.km.toFixed(1)} km · ~${Math.round(r.min)} min`+(gps?'':' · demo start');
- $('#intro').classList.add('off');play()}
+ await Promise.race([sp,sleep(1500)]);$('#intro').classList.add('off');play()}
 $('#start').onclick=$('#retry').onclick=async()=>{ // runs on a tap, so phone Chrome shows the permission popup
  $('#start').hidden=$('#alt').hidden=true;
  if(!window.isSecureContext)return deny(0);
  say('Location edukkuren… Allow kudunga 📍');
  const r=await locate();r.ll?go(r.ll,true):deny(r.err)};
 $('#demo').onclick=()=>go(C.fallbackStart,false);
-(async()=>{await loadP;if(SETUP)return setup();say('Ready! Keezha tap pannunga 👇');$('#start').hidden=false;
+(async()=>{await loadP;initSat();if(SETUP)return setup();say('Ready! Keezha tap pannunga 👇');$('#start').hidden=false;
  try{const q=await navigator.permissions.query({name:'geolocation'});if(q.state==='denied')deny(1)}catch(e){}})();
 </script></body></html>

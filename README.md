@@ -26,3 +26,8 @@ Put your final link in any QR generator, print on the invitation.
 - Location popup shows only after the visitor taps "Location allow panni start" (phone Chrome blocks auto-popups).
 - Works only on https (GitHub Pages is https). `http://192.168.x.x` from a phone will NOT ask for location.
 - If the QR opens inside an in-app viewer, tap "Open in Chrome".
+
+## Views, stops, review
+- Default view is Satellite (Esri World Imagery, free). The top-right button switches to the normal 3D map.
+- After the ride the map unlocks: drag/pinch/rotate freely, or tap "Full route" to see start to hall. Tap the grey handle on the card to hide/show it.
+- Stop pins (railway station, bus stand, mall, hospital, attraction) come from OpenStreetMap (Overpass). They pop up before the bike crosses them and fade after. If the server is slow they are simply skipped.
