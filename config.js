@@ -1,9 +1,9 @@
 /* ===== EDIT THIS FILE ONLY ===== */
 window.CONFIG = {
   groom: 'Prabhu', bride: 'Tejasri',
-  date: 'Sunday, 13 December 2026', time: '06:30 PM onwards',
+  date: 'Sunday, 13 December 2026', time: '06:00 PM onwards',
   venue: 'Balajee Mini Hall',
-  addr: 'Sathyamurthy St, Srinivasa Nagar, New Perungalathur, Chennai 600063',
+  addr: 'Valmiki St, Srinivasa Nagar, New Perungalathur, Chennai 600063',
 
   // EXACT hall location. Easiest: open  YOUR-LINK/?setup  , tap the hall, copy values here.
   lat: 12.910252, lng: 80.0922,
