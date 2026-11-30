@@ -65,7 +65,7 @@ body.setup #setup{display:block}body.setup #intro,body.setup #hud,body.setup #ca
 </style></head><body>
 <div id="map"></div><div id="haze"></div><div id="vig"></div><canvas id="fx"></canvas>
 <div id="intro"><p>நிச்சயதார்த்தம் · Engagement</p><div class="names"></div><p id="ist">Map load aagudhu…</p><div class="bar"><i></i></div>
-<button id="start" hidden>📍 Location allow panni start</button>
+<button id="start" hidden>📍 Allow Location to Start</button>
 <div class="row" id="alt" hidden><button id="retry">Try again</button><button id="demo">Demo start</button></div></div>
 <div id="hud"><span id="chip"></span><button id="skip" hidden>Skip</button></div>
 <button id="view">🗺 Map view</button>
@@ -223,7 +223,7 @@ async function locate(){let r=await G(true);if(r.err&&r.err!==1)r=await G(false)
 function deny(c){$('#start').hidden=true;$('#alt').hidden=false;
  say(c===0?'Idhu https link illa, so phone location block pannum. GitHub (https) link la open pannunga.':c===1?'Location blocked. Chrome address bar la 🔒 → Permissions → Location → Allow, appuram Try again.':c===2?'Phone Location/GPS OFF. Location on pannitu Try again.':'Location kedaikala. Try again, illa Demo start use pannunga.')}
 async function go(ll,real){
- gps=real;start=ll;say('Route podhuren…');
+ gps=real;start=ll;say('Calculating Routes…');
  const r=await getRoute(start,V);prep(r.pts);zr=clamp(16.8-Math.log2(Math.max(r.km,1)/1.5)*.9,11.5,16.5);
  map.getSource('rt')?map.getSource('rt').setData(line(P)):layers();
  const sp=T>150?getStops().then(addStops):0;
@@ -233,7 +233,7 @@ async function go(ll,real){
 $('#start').onclick=$('#retry').onclick=async()=>{ // runs on a tap, so phone Chrome shows the permission popup
  $('#start').hidden=$('#alt').hidden=true;
  if(!window.isSecureContext)return deny(0);
- say('Location edukkuren… Allow kudunga 📍');
+ say('Allow Location to go further📍');
  const r=await locate();r.ll?go(r.ll,true):deny(r.err)};
 $('#demo').onclick=()=>go(C.fallbackStart,false);
 (async()=>{await loadP;initSat();if(SETUP)return setup();say('Ready! Tap Below 👇');$('#start').hidden=false;
