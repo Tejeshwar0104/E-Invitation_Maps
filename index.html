@@ -236,6 +236,6 @@ $('#start').onclick=$('#retry').onclick=async()=>{ // runs on a tap, so phone Ch
  say('Location edukkuren… Allow kudunga 📍');
  const r=await locate();r.ll?go(r.ll,true):deny(r.err)};
 $('#demo').onclick=()=>go(C.fallbackStart,false);
-(async()=>{await loadP;initSat();if(SETUP)return setup();say('Ready! Keezha tap pannunga 👇');$('#start').hidden=false;
+(async()=>{await loadP;initSat();if(SETUP)return setup();say('Ready! Tap Below 👇');$('#start').hidden=false;
  try{const q=await navigator.permissions.query({name:'geolocation'});if(q.state==='denied')deny(1)}catch(e){}})();
 </script></body></html>
